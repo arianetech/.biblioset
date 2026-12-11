@@ -10,7 +10,7 @@
                 <div class="col-md-4 auth-side p-5 d-none d-md-flex">
                     <i class="bi bi-person-plus display-3 mb-3"></i>
                     <h4 class="fw-bold">Rejoignez la bibliothèque</h4>
-                    <p class="opacity-75 small">Votre compte sera activé après validation par le bibliothécaire. Joignez un justificatif (carte d'étudiant ou attestation).</p>
+                    <p class="opacity-75 small">Votre compte sera activé après validation par le bibliothécaire. Joignez un justificatif (votre carte nationale d'identité).</p>
                 </div>
                 <div class="col-md-8">
                     <div class="card-body p-4 p-lg-5">
@@ -45,7 +45,7 @@
                                 <label>Téléphone (facultatif)</label>
                             </div>
                             <div class="mb-3">
-                                <label class="form-label small fw-semibold">Justificatif <span class="text-muted fw-normal">(PDF, JPG, PNG — max 4 Mo)</span></label>
+                                <label class="form-label small fw-semibold">Carte nationale d'identité (CNI) <span class="text-muted fw-normal">(PDF, JPG, PNG — max 4 Mo)</span></label>
                                 <input type="file" name="justificatif" class="form-control" accept=".pdf,.jpg,.jpeg,.png" required>
                             </div>
                             <div class="row g-3 mb-4">
@@ -65,8 +65,7 @@
                             <button class="btn btn-primary w-100 py-2">Envoyer ma demande</button>
                         </form>
                         <p class="small text-muted mt-3 mb-0"><i class="bi bi-shield-lock me-1"></i>
-                            Vos données (identité, justificatif, historique de passages) sont collectées uniquement pour la gestion de la bibliothèque.
-                            Le justificatif n'est consultable que par le personnel habilité.
+                            
                         </p>
                         <p class="text-center small mt-4 mb-0">Déjà inscrit ? <a href="{{ route('connexion') }}" class="fw-semibold">Se connecter</a></p>
                     </div>

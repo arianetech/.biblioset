@@ -29,7 +29,7 @@
 <div class="card shadow-sm">
     <div class="table-responsive">
         <table class="table table-hover table-sm mb-0">
-            <thead><tr><th>Nom</th><th>E-mail</th><th>Rôle</th><th>Statut</th><th>Justificatif</th><th></th></tr></thead>
+            <thead><tr><th>Nom</th><th>E-mail</th><th>Rôle</th><th>Statut</th><th>CNI</th><th></th></tr></thead>
             <tbody>
             @forelse($utilisateurs as $u)
                 <tr>

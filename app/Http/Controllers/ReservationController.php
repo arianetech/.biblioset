@@ -53,6 +53,7 @@ class ReservationController extends Controller
 
     public function surPlace(Request $request, Document $document)
     {
+        abort_if($document->type === 'pv_notes', 403);
         $email = $request->validate(['email' => ['required', 'exists:users,email']])['email'];
         $this->noter(\App\Models\User::where('email', $email)->value('id'), $document->id);
 

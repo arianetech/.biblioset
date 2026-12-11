@@ -34,6 +34,27 @@
                     @endif
                 @endauth
 
+                @auth
+                    @if($document->peutEtreConsultePar(auth()->user()))
+                        <div class="d-flex flex-wrap gap-2 mb-2">
+                            <button type="button" class="btn btn-outline-primary" data-speak="play" data-url="{{ route('documents.texte', $document) }}" @if($document->fichier_path) data-pdf="{{ route('documents.fichier', $document, false) }}" @endif><i class="bi bi-volume-up"></i> Écouter</button>
+                            <button type="button" class="btn btn-outline-secondary" data-speak="pause">Pause</button>
+                            <button type="button" class="btn btn-outline-secondary" data-speak="stop">Arrêter</button>
+                            @if($document->fichier_path && $document->type !== 'pv_notes' && $document->niveau_acces === 'public')
+                                <a class="btn btn-outline-primary" href="{{ route('documents.fichier', [$document, 'telecharger' => 1]) }}"><i class="bi bi-download"></i> Télécharger</a>
+                                <button type="button" class="btn btn-outline-secondary" data-offline="{{ route('documents.fichier', $document, false) }}">Télécharger pour lecture hors ligne</button>
+                            @endif
+                        </div>
+                        <p id="audio-state" class="small" role="status"></p>
+                    @endif
+                @endauth
+
+                @auth
+                    @if($document->quantite && ! $document->disponibles)
+                        <form method="post" action="{{ route('prevenir', $document) }}" class="mb-2">@csrf<button class="btn btn-outline-secondary">Me prévenir par WhatsApp</button></form>
+                    @endif
+                @endauth
+
                 @guest
                     <a href="{{ route('connexion') }}" class="btn btn-primary">Connectez-vous pour réserver</a>
                 @else

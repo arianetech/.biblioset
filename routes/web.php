@@ -7,11 +7,13 @@ use App\Http\Controllers\CatalogueController;
 use App\Http\Controllers\CompteController;
 use App\Http\Controllers\DepotController;
 use App\Http\Controllers\DocumentController;
+use App\Http\Controllers\MotDePasseController;
 use App\Http\Controllers\JournalController;
 use App\Http\Controllers\ParametreController;
 use App\Http\Controllers\PasskeyController;
 use App\Http\Controllers\ReservationController;
 use App\Http\Controllers\StatistiqueController;
+use App\Http\Controllers\PvController;
 use Illuminate\Support\Facades\Route;
 
 // Public
@@ -31,12 +33,13 @@ Route::post('/deconnexion', [AuthController::class, 'deconnecter'])->middleware(
 
 // Connectés (compte validé sauf personnel de la bibliothèque)
 Route::middleware(['auth', 'compte.valide'])->group(function () {
-    Route::get('/tableau-de-bord', [AccueilController::class, 'tableauDeBord'])->name('tableau-de-bord');
+    Route::get('/mon-profil', [AccueilController::class, 'tableauDeBord'])->name('profil');
 
     // Catalogue
     Route::get('/catalogue', [CatalogueController::class, 'index'])->name('catalogue');
     Route::get('/documents/{document}', [CatalogueController::class, 'show'])->name('documents.show');
     Route::get('/documents/{document}/fichier', [CatalogueController::class, 'fichier'])->name('documents.fichier');
+    Route::get('/documents/{document}/texte', [CatalogueController::class, 'texte'])->name('documents.texte');
 
 
     Route::post('/documents/{document}/reserver', [ReservationController::class, 'reserver'])->name('reservations.reserver');
@@ -57,6 +60,14 @@ Route::middleware(['auth', 'compte.valide'])->group(function () {
     Route::post('/depots', [DepotController::class, 'store'])->name('depots.store');
     Route::get('/depots/{depot}/fichier', [DepotController::class, 'fichier'])->name('depots.fichier');
     Route::post('/depots/{depot}/decision', [DepotController::class, 'decider'])->name('depots.decider');
+
+    Route::get('/mes-pv', [PvController::class, 'mes'])->name('pv.mes');
+    Route::middleware('role:scolarite,admin')->prefix('scolarite')->name('pv.')->group(function () {
+        Route::get('/pv', [PvController::class, 'index'])->name('index');
+        Route::post('/pv', [PvController::class, 'store'])->name('store');
+        Route::post('/pv/importer', [PvController::class, 'importer'])->name('importer');
+        Route::post('/pv/{document}/retirer', [PvController::class, 'retirer'])->name('retirer');
+    });
 
     // Bibliothécaire
     Route::middleware('role:bibliothecaire,admin')->prefix('bibliothecaire')->name('biblio.')->group(function () {
@@ -85,4 +96,30 @@ Route::middleware(['auth', 'compte.valide'])->group(function () {
         Route::get('/statistiques', [StatistiqueController::class, 'index'])->name('statistiques');
         Route::get('/statistiques/export', [StatistiqueController::class, 'export'])->name('statistiques.export');
     });
+});
+
+Route::middleware('guest')->controller(MotDePasseController::class)->group(function () {
+    Route::get('/mot-de-passe-oublie', 'demande')->name('password.request');
+    Route::post('/mot-de-passe-oublie', 'envoyer')->middleware('throttle:5,1')->name('password.email');
+    Route::get('/reinitialisation/{token}', 'formulaire')->name('password.reset');
+    Route::post('/reinitialisation', 'enregistrer')->middleware('throttle:5,1')->name('password.update');
+});
+
+Route::middleware('guest')->group(function () {
+    Route::get('/sso', [\App\Http\Controllers\SsoController::class, 'rediriger'])->name('sso');
+    Route::get('/sso/retour', [\App\Http\Controllers\SsoController::class, 'retour'])->name('sso.retour');
+});
+
+Route::middleware('auth')->group(function () {
+    Route::post('/documents/{document}/prevenir', function (\App\Models\Document $document) {
+        abort_unless($document->peutEtreConsultePar(auth()->user()), 403);
+        \Illuminate\Support\Facades\DB::table('attentes')->insertOrIgnore(['user_id' => auth()->id(), 'document_id' => $document->id]);
+
+        return back()->with('succes', 'Vous serez prévenu dès que le document sera disponible.');
+    })->name('prevenir');
+    Route::post('/preferences/whatsapp', function () {
+        auth()->user()->forceFill(['whatsapp' => ! auth()->user()->whatsapp])->save();
+
+        return back()->with('succes', 'Préférence enregistrée.');
+    })->name('preferences.whatsapp');
 });

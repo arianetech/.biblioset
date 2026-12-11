@@ -56,7 +56,7 @@ class BibliothequeTest extends TestCase
     public function test_visiteur_limite_a_accueil_inscription_connexion(): void
     {
         $this->get('/catalogue')->assertRedirect('/connexion');
-        $this->get('/tableau-de-bord')->assertRedirect('/connexion');
+        $this->get('/mon-profil')->assertRedirect('/connexion');
         $this->get('/admin/utilisateurs')->assertRedirect('/connexion');
     }
 

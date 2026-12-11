@@ -31,23 +31,22 @@ class Document extends Model
     /** Un PV de notes n'est visible que par son étudiant et le personnel de la bibliothèque. */
     public function scopeVisiblePar(Builder $query, User $user): Builder
     {
-        return $user->estBibliothecaireOuAdmin()
+        return $user->gereLesPv()
             ? $query
             : $query->where(fn (Builder $q) => $q->where('type', '!=', 'pv_notes')->orWhere('auteur_id', $user->id));
     }
 
     public function peutEtreConsultePar(User $user): bool
     {
+        if ($this->type === 'pv_notes') {
+            return $user->gereLesPv() || ($this->actif && $this->auteur_id === $user->id);
+        }
         if ($user->estBibliothecaireOuAdmin()) {
             return true;
         }
         if (! $this->actif) {
             return false;
         }
-        if ($this->type === 'pv_notes') {
-            return $this->auteur_id === $user->id;
-        }
-
         return in_array($this->niveau_acces, ['public', 'campus'], true)
             || $this->auteur_id === $user->id
             || $this->encadreur_id === $user->id;

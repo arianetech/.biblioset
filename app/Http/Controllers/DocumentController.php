@@ -13,6 +13,7 @@ class DocumentController extends Controller
     public function index(Request $request)
     {
         $documents = Document::query()
+            ->where('type', '!=', 'pv_notes')
             ->when($request->filled('q'), fn ($q) => $q->where(fn ($w) => $w
                 ->where('titre', 'like', '%'.$request->input('q').'%')
                 ->orWhere('auteur', 'like', '%'.$request->input('q').'%')
@@ -26,7 +27,7 @@ class DocumentController extends Controller
 
     public function create()
     {
-        return view('bibliothecaire.documents.form', ['document' => new Document, 'types' => Document::TYPES]);
+        return view('bibliothecaire.documents.form', ['document' => new Document, 'types' => array_diff_key(Document::TYPES, ['pv_notes' => 1])]);
     }
 
     public function store(Request $request)
@@ -42,11 +43,13 @@ class DocumentController extends Controller
 
     public function edit(Document $document)
     {
+        abort_if($document->type === 'pv_notes', 403);
         return view('bibliothecaire.documents.form', ['document' => $document, 'types' => Document::TYPES]);
     }
 
     public function update(Request $request, Document $document)
     {
+        abort_if($document->type === 'pv_notes', 403);
         $donnees = $this->valider($request, $document->id);
         $document->update($this->completer($request, $donnees));
 
@@ -57,6 +60,7 @@ class DocumentController extends Controller
 
     public function destroy(Document $document)
     {
+        abort_if($document->type === 'pv_notes', 403);
         if ($document->emprunts()->whereNull('retourne_at')->exists()
             || $document->reservations()->where('statut', 'active')->exists()) {
             return back()->withErrors(['document' => 'Impossible : ce document a des emprunts ou réservations en cours. Désactivez-le à la place.']);
@@ -87,7 +91,7 @@ class DocumentController extends Controller
     private function valider(Request $request, ?int $id = null): array
     {
         return $request->validate([
-            'type' => ['required', Rule::in(array_keys(Document::TYPES))],
+            'type' => ['required', Rule::in(array_keys(array_diff_key(Document::TYPES, ['pv_notes' => 1])))],
             'titre' => ['required', 'string', 'max:255'],
             'auteur' => ['nullable', 'string', 'max:255'],
             'filiere' => ['nullable', 'string', 'max:120'],

@@ -41,9 +41,14 @@ class DepotController extends Controller
         ]);
         unset($donnees['fichier'], $donnees['consentement']);
 
+        $chemin = $request->file('fichier')->store('depots');
+        [$taux, $source] = \App\Services\AntiPlagiat::analyser($chemin);
+
         Depot::create($donnees + [
+            'similarite' => $taux,
+            'similarite_source' => $source,
             'user_id' => $request->user()->id,
-            'fichier_path' => $request->file('fichier')->store('depots'),
+            'fichier_path' => $chemin,
             'consentement_at' => now(),
         ]);
         Journal::enregistrer('depot', "Dépôt de « {$donnees['titre']} »");
@@ -67,7 +72,7 @@ class DepotController extends Controller
             'decision' => ['required', 'in:valider,rejeter'],
             'motif_rejet' => ['nullable', 'required_if:decision,rejeter', 'string', 'max:255'],
             // Taux lu dans le rapport de l'outil anti-plagiat : obligatoire avant la première validation
-            'similarite' => ['nullable', Rule::requiredIf($depot->statut === 'encadreur' && $request->input('decision') === 'valider'), 'integer', 'between:0,100'],
+            'similarite' => ['nullable', Rule::requiredIf($depot->similarite === null && $depot->statut === 'encadreur' && $request->input('decision') === 'valider'), 'integer', 'between:0,100'],
         ]);
 
         DB::transaction(function () use ($depot, $donnees) {
@@ -77,7 +82,7 @@ class DepotController extends Controller
             if ($donnees['decision'] === 'rejeter') {
                 $depot->update(['statut' => 'rejete', 'motif_rejet' => $donnees['motif_rejet']]);
             } elseif ($depot->statut === 'encadreur') {
-                $depot->update(['statut' => 'bibliothecaire', 'similarite' => $donnees['similarite']]);
+                $depot->update(['statut' => 'bibliothecaire', 'similarite' => $depot->similarite ?? $donnees['similarite']]);
             } else {
                 Document::create($depot->only('type', 'titre', 'mots_cles', 'resume', 'niveau_acces', 'fichier_path', 'encadreur_id') + [
                     'auteur_id' => $depot->user_id,

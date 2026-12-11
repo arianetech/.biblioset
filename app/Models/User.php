@@ -17,7 +17,7 @@ class User extends Authenticatable
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable;
 
-    public const ROLES = ['etudiant', 'personnel', 'enseignant', 'bibliothecaire', 'admin'];
+    public const ROLES = ['etudiant', 'personnel', 'enseignant', 'bibliothecaire', 'scolarite', 'admin'];
 
     public const ROLES_EMPRUNTEURS = ['etudiant', 'personnel', 'enseignant'];
 
@@ -63,6 +63,11 @@ class User extends Authenticatable
     public function estBibliothecaireOuAdmin(): bool
     {
         return in_array($this->role, ['bibliothecaire', 'admin'], true);
+    }
+
+    public function gereLesPv(): bool
+    {
+        return in_array($this->role, ['scolarite', 'admin'], true);
     }
 
     public function estAdmin(): bool

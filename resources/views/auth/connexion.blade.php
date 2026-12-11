@@ -35,7 +35,7 @@
 
                         <div class="text-center my-3 text-muted small">— ou —</div>
                         <button class="btn btn-outline-dark w-100 py-2" id="btn-passkey" type="button">
-                            <i class="bi bi-fingerprint me-1"></i> Connexion biométrique
+                            <i class="bi bi-fingerprint me-1"></i> Connexion par empreinte ou visage
                         </button>
                         <div id="passkey-msg" class="small text-muted mt-2 text-center"></div>
 
@@ -46,6 +46,8 @@
         </div>
     </div>
 </div>
+@if(config('services.sso.client_id'))<p class="text-center mt-2"><a class="btn btn-outline-primary" href="{{ route('sso') }}">Connexion avec le compte universitaire</a></p>@endif
+<p class="text-center mt-2"><a href="{{ route('password.request') }}">Mot de passe oublié ?</a></p>
 @endsection
 
 @push('scripts')

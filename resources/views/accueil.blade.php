@@ -19,5 +19,4 @@
     </div>
 </div>
 
-<p>{{ $nbDocuments }} documents au catalogue.</p>
 @endsection

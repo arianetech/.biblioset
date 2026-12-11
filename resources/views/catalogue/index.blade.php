@@ -33,14 +33,6 @@
             <input name="titre" class="form-control form-control-sm" value="{{ request('titre') }}">
         </div>
         <div class="col-md-2">
-            <label class="form-label small fw-semibold">Mot-clé</label>
-            <input name="mot_cle" class="form-control form-control-sm" value="{{ request('mot_cle') }}">
-        </div>
-        <div class="col-md-2">
-            <label class="form-label small fw-semibold">Encadreur</label>
-            <input name="encadreur" class="form-control form-control-sm" value="{{ request('encadreur') }}">
-        </div>
-        <div class="col-md-2">
             <label class="form-label small fw-semibold">Auteur</label>
             <input name="auteur" class="form-control form-control-sm" value="{{ request('auteur') }}">
         </div>

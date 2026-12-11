@@ -11,6 +11,11 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
     <link href="{{ asset('css/biblio.css') }}" rel="stylesheet">
     @stack('styles')
+    <link rel="manifest" href="/manifest.webmanifest">
+    <style>html{font-size:calc(100% * var(--fs-scale, 1))}
+    html[data-bs-theme=dark] body{background:#0f1117}
+    html[data-bs-theme=dark] .card,html[data-bs-theme=dark] .card-header,html[data-bs-theme=dark] .list-group-item,html[data-bs-theme=dark] .dropdown-menu{background:#1a1d27;color:var(--bs-body-color)}</style>
+    <script>try{if(localStorage.getItem('enspd_theme')==='dark')document.documentElement.setAttribute('data-bs-theme','dark')}catch(e){}</script>
 </head>
 <body>
 <nav class="navbar navbar-expand-lg navbar-dark navbar-enspd sticky-top">
@@ -21,8 +26,10 @@
             <ul class="navbar-nav me-auto">
                 @auth
                     <li class="nav-item"><a class="nav-link" href="{{ route('catalogue') }}"><i class="bi bi-grid"></i> Catalogue</a></li>
-                    <li class="nav-item"><a class="nav-link" href="{{ route('tableau-de-bord') }}"><i class="bi bi-speedometer2"></i> Tableau de bord</a></li>
+                    @if(auth()->user()->estAdmin())<li class="nav-item"><a class="nav-link" href="{{ route('admin.statistiques') }}"><i class="bi bi-speedometer2"></i> Tableau de bord</a></li>@endif
                     <li class="nav-item"><a class="nav-link" href="{{ route('depots') }}"><i class="bi bi-upload"></i> Dépôts</a></li>
+                    @if(auth()->user()->role === 'etudiant')<li class="nav-item"><a class="nav-link" href="{{ route('pv.mes') }}"><i class="bi bi-file-earmark-text"></i> Mes PV</a></li>@endif
+                    @if(auth()->user()->gereLesPv())<li class="nav-item"><a class="nav-link" href="{{ route('pv.index') }}"><i class="bi bi-mortarboard"></i> Scolarité</a></li>@endif
                     <li class="nav-item"><a class="nav-link" href="{{ route('reservations.mes') }}"><i class="bi bi-bookmark"></i> Réservations</a></li>
                     @if(auth()->user()->estBibliothecaireOuAdmin())
                         <li class="nav-item dropdown">
@@ -43,7 +50,6 @@
                                 <li><a class="dropdown-item" href="{{ route('admin.utilisateurs') }}"><i class="bi bi-people me-2"></i>Utilisateurs</a></li>
                                 <li><a class="dropdown-item" href="{{ route('admin.parametres') }}"><i class="bi bi-sliders me-2"></i>Paramètres</a></li>
                                 <li><a class="dropdown-item" href="{{ route('admin.journaux') }}"><i class="bi bi-journal-text me-2"></i>Journaux</a></li>
-                                <li><a class="dropdown-item" href="{{ route('admin.statistiques') }}"><i class="bi bi-bar-chart me-2"></i>Statistiques</a></li>
                             </ul>
                         </li>
                     @endif
@@ -55,10 +61,10 @@
                     <li class="nav-item"><a class="btn btn-light-hero btn-sm ms-lg-2 px-3" href="{{ route('inscription') }}">Inscription</a></li>
                 @else
                     <li class="nav-item">
-                        <span class="nav-link">
+                        <a class="nav-link" href="{{ route('profil') }}" title="Mon profil">
                             <i class="bi bi-person-circle"></i> {{ auth()->user()->name }}
                             <span class="badge rounded-pill text-bg-light ms-1">{{ str_replace('_', ' ', auth()->user()->role) }}</span>
-                        </span>
+                        </a>
                     </li>
                     <li class="nav-item">
                         <form method="post" action="{{ route('deconnexion') }}">@csrf
@@ -72,6 +78,11 @@
 </nav>
 
 <main class="container py-4">
+    <div class="d-flex justify-content-end gap-1 mb-2" role="group" aria-label="Accessibilité">
+        <button type="button" class="btn btn-sm btn-outline-secondary" data-a11y="smaller" aria-label="Réduire le texte">A−</button>
+        <button type="button" class="btn btn-sm btn-outline-secondary" data-a11y="bigger" aria-label="Agrandir le texte">A+</button>
+        <button type="button" class="btn btn-sm btn-outline-secondary" data-theme-toggle aria-label="Passer en mode sombre"><i class="bi bi-moon-stars"></i></button>
+    </div>
     @if(session('succes'))
         <div class="alert alert-success alert-dismissible shadow-sm fade-up"><i class="bi bi-check-circle me-1"></i> {{ session('succes') }}<button class="btn-close" data-bs-dismiss="alert"></button></div>
     @endif
@@ -93,6 +104,7 @@
 </footer>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="{{ asset('js/biblio.js') }}"></script>
 @stack('scripts')
 </body>
 </html>

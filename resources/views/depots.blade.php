@@ -23,12 +23,12 @@
 @forelse($depots as $d)
 <div class="card card-body mb-3">
     <div class="d-flex justify-content-between"><strong>{{ $d->titre }}</strong><span class="badge text-bg-primary">{{ \App\Models\Depot::STATUTS[$d->statut] }}</span></div>
-    <div class="small text-muted">{{ $d->user->name }} · encadreur : {{ $d->encadreur->name }} · diffusion : {{ $d->niveau_acces }}@if($d->similarite !== null) · similarité : {{ $d->similarite }} %@endif</div>
+    <div class="small text-muted">{{ $d->user->name }} · encadreur : {{ $d->encadreur->name }} · diffusion : {{ $d->niveau_acces }}@if($d->similarite !== null) · similarité : {{ $d->similarite }} %{{ $d->similarite_source ? ' (proche de « '.$d->similarite_source.' »)' : '' }}@endif</div>
     @if($d->motif_rejet)<div class="text-danger small">Motif : {{ $d->motif_rejet }}</div>@endif
     <a href="{{ route('depots.fichier', $d) }}" target="_blank">Lire le PDF</a>
     @if($d->attend(auth()->user()))
     <form method="post" action="{{ route('depots.decider', $d) }}" class="d-flex flex-wrap gap-2 mt-2">@csrf
-        @if($d->statut === 'encadreur')<input type="number" name="similarite" min="0" max="100" class="form-control w-auto" placeholder="Similarité %" aria-label="Taux de similarité">@endif
+        @if($d->statut === 'encadreur' && $d->similarite === null)<input type="number" name="similarite" min="0" max="100" class="form-control w-auto" placeholder="Similarité %" aria-label="Taux de similarité">@endif
         <button name="decision" value="valider" class="btn btn-success">{{ $d->statut === 'encadreur' ? 'Valider' : 'Publier' }}</button>
         <input name="motif_rejet" class="form-control w-auto" placeholder="Motif du rejet" aria-label="Motif du rejet">
         <button name="decision" value="rejeter" class="btn btn-outline-danger">Rejeter</button>

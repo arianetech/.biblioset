@@ -7,7 +7,7 @@
 <div class="card shadow-sm mb-4">
     <div class="table-responsive">
         <table class="table table-hover mb-0">
-            <thead><tr><th>Nom</th><th>E-mail</th><th>Profil</th><th>Justificatif</th><th>Demande</th><th></th></tr></thead>
+            <thead><tr><th>Nom</th><th>E-mail</th><th>Profil</th><th>CNI</th><th>Demande</th><th></th></tr></thead>
             <tbody>
             @forelse($comptes as $c)
                 <tr>

@@ -80,7 +80,7 @@ class AuthController extends Controller
 
         Journal::enregistrer('connexion', "Connexion de {$user->email}");
 
-        return redirect()->intended(route('tableau-de-bord'));
+        return redirect()->intended(route('profil'));
     }
 
     public function deconnecter(Request $request)

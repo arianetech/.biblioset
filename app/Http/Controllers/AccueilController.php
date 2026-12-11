@@ -10,9 +10,7 @@ class AccueilController extends Controller
 {
     public function accueil()
     {
-        return view('accueil', [
-            'nbDocuments' => Document::where('actif', true)->count(),
-        ]);
+        return view('accueil');
     }
 
     public function tableauDeBord()
@@ -35,6 +33,6 @@ class AccueilController extends Controller
             $donnees['nbUtilisateurs'] = User::count();
         }
 
-        return view('tableau-de-bord', $donnees);
+        return view('profil', $donnees);
     }
 }

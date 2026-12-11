@@ -1,0 +1,3 @@
+<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Hors connexion</title>
+<body style="font-family:sans-serif;padding:1rem"><h1>Hors connexion</h1><p>Documents enregistrés sur cet appareil :</p><ul id="l"></ul>
+<script>caches.open('enspd-docs').then(c=>c.keys()).then(k=>k.forEach((r,i)=>{const a=document.createElement('a');a.href=new URL(r.url).pathname;a.textContent='Document '+(i+1);const li=document.createElement('li');li.append(a);document.getElementById('l').append(li)}))</script>

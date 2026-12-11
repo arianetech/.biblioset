@@ -9,3 +9,4 @@ del /q "resources\views\bibliothecaire\emprunts.blade.php"
 del /q "resources\views\bibliothecaire\penalites.blade.php"
 rmdir /s /q "resources\views\emails"
 rmdir /s /q "app\Mail"
+if exist resources\views\tableau-de-bord.blade.php del /q resources\views\tableau-de-bord.blade.php

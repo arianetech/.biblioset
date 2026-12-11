@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('titre', 'Tableau de bord — Bibliothèque ENSPD')
+@section('titre', 'Mon profil — Bibliothèque ENSPD')
 
 @section('contenu')
 <div class="d-flex align-items-center justify-content-between mb-4 fade-up">
@@ -13,7 +13,7 @@
 
 @if($user->justificatif_expire_at && $user->justificatif_expire_at->lte(now()->addDays(30)))
     <div class="alert alert-info shadow-sm fade-up">
-        <i class="bi bi-arrow-repeat me-1"></i> Votre justificatif arrive à échéance le <strong>{{ $user->justificatif_expire_at->format('d/m/Y') }}</strong> (année académique).
+        <i class="bi bi-arrow-repeat me-1"></i> Votre CNI doit être renvoyée avant le <strong>{{ $user->justificatif_expire_at->format('d/m/Y') }}</strong> (année académique).
         <form method="post" action="{{ route('justificatif.renouveler') }}" enctype="multipart/form-data" class="d-flex gap-2 mt-2">
             @csrf
             <input type="file" name="justificatif" class="form-control form-control-sm" accept=".pdf,.jpg,.jpeg,.png" required>
@@ -23,6 +23,7 @@
 @endif
 
 <div class="d-flex flex-wrap gap-2 mb-4">
+    <form method="post" action="{{ route('preferences.whatsapp') }}">@csrf<button class="btn btn-outline-secondary">Notifications WhatsApp : {{ ($user->whatsapp ?? true) ? 'activées' : 'désactivées' }}</button></form>
     <a href="{{ route('reservations.mes') }}" class="btn btn-primary">Mes réservations actives : {{ $reservations->count() }}</a>
     @if($user->estBibliothecaireOuAdmin())
         <a href="{{ route('biblio.comptes') }}" class="btn btn-outline-primary">Comptes à valider : {{ $comptesEnAttente }}</a>
@@ -36,7 +37,7 @@
         <div class="d-flex align-items-start gap-3">
             <span class="stat-icon"><i class="bi bi-fingerprint"></i></span>
             <div class="flex-grow-1">
-                <h6 class="fw-bold mb-1">Connexion biométrique (clé d'accès)</h6>
+                <h6 class="fw-bold mb-1">Connexion par empreinte ou visage (clé d'accès)</h6>
                 <p class="small text-muted mb-2">Enregistrez l'empreinte ou le visage de cet appareil pour vous connecter sans mot de passe. Les données biométriques restent sur votre appareil.</p>
                 <button class="btn btn-outline-primary btn-sm" id="btn-add-passkey"><i class="bi bi-plus-lg me-1"></i> Ajouter une clé sur cet appareil</button>
                 <span id="passkey-msg" class="small ms-2"></span>

@@ -26,6 +26,13 @@ class DatabaseSeeder extends Seeder
             'statut' => 'valide',
         ]);
 
+        User::firstOrCreate(['email' => 'scolarite@enspd.cm'], [
+            'name' => 'Service de scolarité',
+            'password' => 'scolarite12345',
+            'role' => 'scolarite',
+            'statut' => 'valide',
+        ]);
+
         User::firstOrCreate(['email' => 'etudiant@enspd.cm'], [
             'name' => 'Étudiant Démo',
             'password' => 'etudiant12345',
