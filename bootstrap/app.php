@@ -15,6 +15,10 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->redirectGuestsTo('/connexion');
+        // Derrière un tunnel (cloudflared) : TRUSTED_PROXIES=127.0.0.1 dans .env, pour reprendre l'adresse et le HTTPS d'origine
+        if ($proxies = env('TRUSTED_PROXIES')) {
+            $middleware->trustProxies(at: $proxies === '*' ? '*' : array_map('trim', explode(',', $proxies)));
+        }
         $middleware->alias([
             'role' => RoleMiddleware::class,
             'compte.valide' => CompteValide::class,

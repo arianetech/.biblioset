@@ -18,9 +18,18 @@
                         <p class="text-muted small mb-4">Étudiant, personnel ou enseignant de l'ENSPD.</p>
                         <form method="post" action="{{ route('inscription') }}" enctype="multipart/form-data">
                             @csrf
+                    <p class="small text-muted">Vos entrées et sorties de la bibliothèque (nom, matricule, heures) sont enregistrées et conservées 12 mois.</p>
                             <div class="form-floating mb-3">
                                 <input name="name" class="form-control" placeholder="Nom" value="{{ old('name') }}" required>
-                                <label>Nom complet</label>
+                                <label>Nom</label>
+                            </div>
+                            <div class="form-floating mb-3">
+                                <input name="prenom" class="form-control" placeholder="Prénom" value="{{ old('prenom') }}" required>
+                                <label>Prénom</label>
+                            </div>
+                            <div class="form-floating mb-3">
+                                <input name="matricule" class="form-control" placeholder="Matricule" value="{{ old('matricule') }}" required>
+                                <label>Matricule</label>
                             </div>
                             <div class="form-floating mb-3">
                                 <input type="email" name="email" class="form-control" placeholder="e-mail" value="{{ old('email') }}" required>

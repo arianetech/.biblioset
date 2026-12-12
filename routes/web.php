@@ -7,6 +7,7 @@ use App\Http\Controllers\CatalogueController;
 use App\Http\Controllers\CompteController;
 use App\Http\Controllers\DepotController;
 use App\Http\Controllers\DocumentController;
+use App\Http\Controllers\EntreeController;
 use App\Http\Controllers\MotDePasseController;
 use App\Http\Controllers\JournalController;
 use App\Http\Controllers\ParametreController;
@@ -70,6 +71,13 @@ Route::middleware(['auth', 'compte.valide'])->group(function () {
     });
 
     // Bibliothécaire
+    Route::get('/passage/reprendre', [EntreeController::class, 'reprendre'])->name('passage.reprendre');
+    Route::post('/passage/{sens}/{jeton}', [EntreeController::class, 'enregistrer'])->middleware('throttle:20,1')->name('passage.enregistrer');
+    Route::get('/admin/entrees', [EntreeController::class, 'index'])->middleware('role:admin')->name('admin.entrees');
+    Route::get('/admin/affichage', [EntreeController::class, 'lien'])->middleware('role:admin')->name('admin.affichage');
+    Route::post('/admin/affichage', [EntreeController::class, 'creerLien'])->middleware('role:admin')->name('admin.affichage.creer');
+    Route::post('/admin/affichage/revoquer', [EntreeController::class, 'revoquerLien'])->middleware('role:admin')->name('admin.affichage.revoquer');
+
     Route::middleware('role:bibliothecaire,admin')->prefix('bibliothecaire')->name('biblio.')->group(function () {
 
         Route::post('/reservations/{reservation}/retirer', [ReservationController::class, 'consulter'])->name('reservations.retirer');
@@ -123,3 +131,11 @@ Route::middleware('auth')->group(function () {
         return back()->with('succes', 'Préférence enregistrée.');
     })->name('preferences.whatsapp');
 });
+
+Route::middleware('throttle:60,1')->group(function () {
+    Route::get('/affichage/{token}', [EntreeController::class, 'affichage'])->name('affichage');
+    Route::get('/affichage/{token}/codes', [EntreeController::class, 'codes'])->name('affichage.codes');
+});
+
+// Le scan est public : le code est vérifié tout de suite, puis l'usager se connecte sans perdre son passage
+Route::get('/passage/{sens}/{jeton}', [EntreeController::class, 'scan'])->middleware('throttle:60,1')->name('passage.scan');

@@ -63,7 +63,7 @@ class BibliothequeTest extends TestCase
     public function test_inscription_cree_compte_en_attente(): void
     {
         $response = $this->post('/inscription', [
-            'name' => 'Nouveau', 'email' => 'n@enspd.cm',
+            'name' => 'Nouveau', 'prenom' => 'Test', 'matricule' => 'M-100', 'email' => 'n@enspd.cm',
             'password' => 'password123', 'password_confirmation' => 'password123',
             'role' => 'etudiant',
             'justificatif' => UploadedFile::fake()->create('carte.pdf', 100, 'application/pdf'),

@@ -101,7 +101,15 @@ btn.addEventListener('click', async () => {
         if (!res.ok) throw new Error(data.erreur || 'Échec');
         location.reload();
     } catch (e) {
-        msg.textContent = e.message || 'Enregistrement impossible sur cet appareil.';
+        if (/^[0-9.]+$/.test(location.hostname)) {
+            msg.textContent = 'Ouvrez le site avec http://localhost:8000 et non avec une adresse IP.';
+        } else if (e.name === 'NotAllowedError') {
+            msg.textContent = "Demande annulée ou refusée. Configurez Windows Hello (code PIN) ou choisissez votre téléphone dans la fenêtre qui s'ouvre.";
+        } else if (e.name === 'InvalidStateError') {
+            msg.textContent = 'Une clé existe déjà sur cet appareil.';
+        } else {
+            msg.textContent = e.message || 'Enregistrement impossible sur cet appareil.';
+        }
     }
 });
 </script>

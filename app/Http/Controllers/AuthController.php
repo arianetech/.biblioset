@@ -19,6 +19,8 @@ class AuthController extends Controller
     {
         $donnees = $request->validate([
             'name' => ['required', 'string', 'max:255'],
+            'prenom' => ['required', 'string', 'max:255'],
+            'matricule' => ['required', 'regex:/^[A-Za-z0-9\\-\\/]{3,30}$/', 'unique:users,matricule'],
             'email' => ['required', 'email', 'max:255', 'unique:users,email'],
             'password' => ['required', 'confirmed', Password::defaults()],
             'role' => ['required', 'in:etudiant,personnel,enseignant'],
@@ -31,6 +33,8 @@ class AuthController extends Controller
 
         $user = User::create([
             'name' => $donnees['name'],
+            'prenom' => $donnees['prenom'],
+            'matricule' => strtoupper($donnees['matricule']),
             'email' => $donnees['email'],
             'password' => $donnees['password'],
             'role' => $donnees['role'],

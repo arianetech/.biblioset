@@ -26,6 +26,7 @@
             <ul class="navbar-nav me-auto">
                 @auth
                     <li class="nav-item"><a class="nav-link" href="{{ route('catalogue') }}"><i class="bi bi-grid"></i> Catalogue</a></li>
+                    @if(auth()->user()->estAdmin())<li class="nav-item"><a class="nav-link" href="{{ route('admin.entrees') }}"><i class="bi bi-door-open"></i> Entrées</a></li><li class="nav-item"><a class="nav-link" href="{{ route('admin.affichage') }}"><i class="bi bi-qr-code"></i> Écran QR</a></li>@endif
                     @if(auth()->user()->estAdmin())<li class="nav-item"><a class="nav-link" href="{{ route('admin.statistiques') }}"><i class="bi bi-speedometer2"></i> Tableau de bord</a></li>@endif
                     <li class="nav-item"><a class="nav-link" href="{{ route('depots') }}"><i class="bi bi-upload"></i> Dépôts</a></li>
                     @if(auth()->user()->role === 'etudiant')<li class="nav-item"><a class="nav-link" href="{{ route('pv.mes') }}"><i class="bi bi-file-earmark-text"></i> Mes PV</a></li>@endif
@@ -83,6 +84,8 @@
         <button type="button" class="btn btn-sm btn-outline-secondary" data-a11y="bigger" aria-label="Agrandir le texte">A+</button>
         <button type="button" class="btn btn-sm btn-outline-secondary" data-theme-toggle aria-label="Passer en mode sombre"><i class="bi bi-moon-stars"></i></button>
     </div>
+    @if(session('alerte'))<div class="alert alert-warning" role="alert">{{ session('alerte') }}</div>@endif
+    @if(session('info'))<div class="alert alert-info" role="status">{{ session('info') }}</div>@endif
     @if(session('succes'))
         <div class="alert alert-success alert-dismissible shadow-sm fade-up"><i class="bi bi-check-circle me-1"></i> {{ session('succes') }}<button class="btn-close" data-bs-dismiss="alert"></button></div>
     @endif

@@ -79,7 +79,7 @@ class PasskeyController extends Controller
         $request->session()->regenerate();
         Journal::enregistrer('connexion_passkey', "Connexion biométrique de {$user->email}");
 
-        return response()->json(['ok' => true, 'redirect' => route('profil')]);
+        return response()->json(['ok' => true, 'redirect' => session()->pull('url.intended', route('profil'))]);
     }
 
     public function detruire(Request $request, WebauthnCredential $credential)

@@ -30,6 +30,10 @@ class MaintenanceBibliotheque extends Command
             }
         }
 
+        // Sorties oubliées : on ferme au bout de 12 h. Durée de conservation (12 mois) à faire valider par l'école.
+        \App\Models\Entree::whereNull('sortie_at')->where('entree_at', '<', now()->subHours(12))->update(['sortie_at' => now(), 'sortie_auto' => true]);
+        \App\Models\Entree::where('entree_at', '<', now()->subMonths(12))->delete();
+
         return self::SUCCESS;
     }
 }

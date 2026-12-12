@@ -35,6 +35,7 @@ return [
         ],
     ],
 
+    'bibliotheque' => ['ips' => env('LIBRARY_IPS'), 'url' => env('LIBRARY_URL')],
     'whatsapp' => ['url' => env('WHATSAPP_URL'), 'token' => env('WHATSAPP_TOKEN')],
     'sso' => ['client_id' => env('SSO_CLIENT_ID'), 'secret' => env('SSO_SECRET'), 'authorize' => env('SSO_AUTHORIZE_URL'), 'token' => env('SSO_TOKEN_URL'), 'userinfo' => env('SSO_USERINFO_URL')],
 ];
